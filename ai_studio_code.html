@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第五人格隨機角色抽取器</title>
+    <style>
+        :root {
+            --primary-red: #8b0000;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #e0e0e0;
+            --accent-gold: #c5a059;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-red);
+            text-shadow: 2px 2px 4px #000;
+            border-bottom: 2px solid var(--accent-gold);
+            padding-bottom: 10px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border: 2px solid var(--accent-gold);
+            border-radius: 10px;
+            padding: 20px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+        }
+
+        .result-box {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #fff;
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+            border: 1px dashed var(--accent-gold);
+        }
+
+        .team-results {
+            text-align: left;
+            font-size: 1.1rem;
+            padding: 10px;
+        }
+
+        button {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s, transform 0.1s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #b30000;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        input[type="number"] {
+            width: 50px;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid var(--accent-gold);
+            background: #444;
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>第五人格隨機角色抽取器</h1>
+
+    <div class="container">
+        <!-- 單人求生者區 -->
+        <div class="section">
+            <h2>單人：求生者</h2>
+            <div class="result-box" id="solo-survivor-result">？</div>
+            <button onclick="drawSoloSurvivor()">隨機抽取</button>
+        </div>
+
+        <!-- 單人監管者區 -->
+        <div class="section">
+            <h2>單人：監管者</h2>
+            <div class="result-box" id="solo-hunter-result">？</div>
+            <button onclick="drawSoloHunter()">隨機抽取</button>
+        </div>
+
+        <!-- 小隊組隊區 -->
+        <div class="section">
+            <h2>好友組隊：求生者</h2>
+            <div>
+                人數：<input type="number" id="team-size" value="4" min="1" max="8">
+            </div>
+            <div class="result-box team-results" id="team-result">
+                點擊下方按鈕抽取
+            </div>
+            <button onclick="drawTeam()">抽取小隊角色</button>
+        </div>
+    </div>
+
+    <div class="footer">角色名單已更新至最新版本 (含神童、心獸等)</div>
+
+    <script>
+        const survivors = [
+            "幸運兒", "園丁", "律師", "慈善家", "醫生", "傭兵", "空軍", "前鋒", "機械師", "冒險家", 
+            "魔術師", "盲女", "祭司", "調香師", "牛仔", "舞女", "先知", "入殮師", "勘探員", "咒術師", 
+            "野人", "雜技演員", "大副", "調酒師", "郵差", "守墓人", "囚徒", "昆蟲學者", "畫家", 
+            "擊球手", "玩具商", "病患", "心理學家", "小說家", "小女孩", "哭泣小丑", "教授", "古董商", 
+            "作曲家", "記者", "飛行家", "啦啦隊員", "木偶師", "法羅女士", "鬥牛士", "騎士", "默劇藝人", "神童"
+        ];
+
+        const hunters = [
+            "廠長", "傑克", "紅蝶", "小丑", "鹿頭", "蜘蛛", "黃衣之主", "宿傘之魂", "攝影師", "瘋眼", 
+            "夢之女巫", "愛哭鬼", "孽蜥", "紅夫人", "26 號守衛 (邦邦)", "使徒", "小提琴家", "雕刻家", 
+            "博士", "破輪", "漁女", "蠟像師", "噩夢", "紀錄員", "隱士", "歌劇演員", "愚人金", 
+            "時空之影", "喧囂", "牙醫", "心獸"
+        ];
+
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function drawSoloSurvivor() {
+            const res = document.getElementById('solo-survivor-result');
+            res.style.color = "#fff";
+            res.innerText = getRandomItem(survivors);
+        }
+
+        function drawSoloHunter() {
+            const res = document.getElementById('solo-hunter-result');
+            res.style.color = "#ff4d4d";
+            res.innerText = getRandomItem(hunters);
+        }
+
+        function drawTeam() {
+            const sizeInput = document.getElementById('team-size');
+            let size = parseInt(sizeInput.value);
+            const resBox = document.getElementById('team-result');
+
+            if (size < 1) size = 1;
+            if (size > survivors.length) size = survivors.length;
+
+            // 洗牌算法 (Fisher-Yates Shuffle)
+            let shuffled = [...survivors].sort(() => 0.5 - Math.random());
+            let selected = shuffled.slice(0, size);
+
+            resBox.innerHTML = selected.map((name, index) => `<div>${index + 1}. ${name}</div>`).join('');
+        }
+    </script>
+</body>
+</html>
